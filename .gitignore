@@ -1,0 +1,29 @@
+# Terraform working files — never committed
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+crash.log
+crash.*.log
+
+# Local overrides and variable files may hold personal data (emails)
+*.tfvars
+!*.example.tfvars
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Credentials — belt and braces (they live in ~/nbwise-lab, never here)
+*.pem
+*.key
+.env
+.env.*
+
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/
+
+# NOTE: .terraform.lock.hcl IS committed (provider checksums = supply-chain pinning)
