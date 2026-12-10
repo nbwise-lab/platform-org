@@ -1,0 +1,92 @@
+# Repo-level rulesets: org-level rulesets need a paid plan.
+
+resource "github_repository_ruleset" "default_branch" {
+  for_each = github_repository.platform
+
+  name        = "default-branch"
+  repository  = each.value.name
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["~DEFAULT_BRANCH"]
+      exclude = []
+    }
+  }
+
+  # Break-glass for org owners, recorded in Rule Insights.
+  bypass_actors {
+    actor_type  = "OrganizationAdmin"
+    bypass_mode = local.owner_bypass_mode
+  }
+
+  rules {
+    deletion                = true
+    non_fast_forward        = true
+    required_linear_history = true
+    required_signatures     = true
+
+    pull_request {
+      required_approving_review_count   = local.review_policy.required_approvals
+      require_code_owner_review         = local.review_policy.require_code_owner_review
+      require_last_push_approval        = local.review_policy.require_last_push_approval
+      dismiss_stale_reviews_on_push     = true
+      required_review_thread_resolution = true
+      allowed_merge_methods             = ["squash"]
+    }
+
+    # required_status_checks come with the CI workflows: a check that never runs blocks every PR.
+  }
+}
+
+# Release tags: two rulesets, because a bypass actor bypasses every rule in its ruleset.
+
+# Nobody can move or delete a release tag, with no bypass.
+resource "github_repository_ruleset" "release_tags_immutable" {
+  for_each = local.release_tag_repositories
+
+  name        = "release-tags-immutable"
+  repository  = github_repository.platform[each.key].name
+  target      = "tag"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["refs/tags/v*"]
+      exclude = []
+    }
+  }
+
+  rules {
+    update           = true
+    deletion         = true
+    non_fast_forward = true
+  }
+}
+
+# Only org owners can create release tags; write access is not enough.
+resource "github_repository_ruleset" "release_tags_creation" {
+  for_each = local.release_tag_repositories
+
+  name        = "release-tags-creation"
+  repository  = github_repository.platform[each.key].name
+  target      = "tag"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["refs/tags/v*"]
+      exclude = []
+    }
+  }
+
+  bypass_actors {
+    actor_type  = "OrganizationAdmin"
+    bypass_mode = "always" # tags are not created through PRs
+  }
+
+  rules {
+    creation = true
+  }
+}
