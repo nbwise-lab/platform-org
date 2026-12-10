@@ -20,8 +20,8 @@ locals {
     prevent_self_review        = false # target: true (environments)
   }
 
-  # "always" only for the bootstrap push; then "pull_request" (owner bypasses only by merging a PR).
-  owner_bypass_mode = "always"
+  # Owners bypass only by merging a PR, never by pushing to main ("always" was used once, for the first push).
+  owner_bypass_mode = "pull_request"
 
   # Authoritative (teams.tf): members added by hand are removed. Roles: "member" | "maintainer".
   teams = {
