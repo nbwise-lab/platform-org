@@ -1,6 +1,6 @@
-# Slot for the GitHub App private key. Terraform creates only the container; the value
-# is put once with the AWS CLI, so the key never appears in code, plans or state.
-# Separate KMS key: being able to decrypt state must not mean decrypting the App key.
+# Slots for the GitHub App private keys. Terraform creates only the containers; the values
+# are put once with the AWS CLI, so the keys never appear in code, plans or state.
+# Separate KMS key: being able to decrypt state must not mean decrypting the App keys.
 
 data "aws_iam_policy_document" "secrets_key" {
   statement {
@@ -33,12 +33,20 @@ resource "aws_kms_alias" "platform_secrets" {
 }
 
 resource "aws_secretsmanager_secret" "github_app_private_key" {
-  name                    = "${local.name_prefix}/platform/github-app/${local.github_app_slug}/private-key"
-  description             = "Private key of the org-owned GitHub App ${local.github_app_slug} (nbwise-lab). Value set out-of-band with the AWS CLI."
+  for_each = local.github_app_slugs
+
+  name                    = "${local.name_prefix}/platform/github-app/${each.value}/private-key"
+  description             = "Private key of the org-owned GitHub App ${each.value} (nbwise-lab). Value set out-of-band with the AWS CLI."
   kms_key_id              = aws_kms_key.platform_secrets.arn
   recovery_window_in_days = 30
 
   lifecycle {
     prevent_destroy = true
   }
+}
+
+# The first secret existed before for_each: rename it in state instead of recreating it.
+moved {
+  from = aws_secretsmanager_secret.github_app_private_key
+  to   = aws_secretsmanager_secret.github_app_private_key["apply"]
 }

@@ -8,9 +8,9 @@ output "state_kms_key_arn" {
   value       = aws_kms_key.state.arn
 }
 
-output "github_app_private_key_secret_arn" {
-  description = "Target of the one-time `aws secretsmanager put-secret-value`."
-  value       = aws_secretsmanager_secret.github_app_private_key.arn
+output "github_app_private_key_secret_arns" {
+  description = "Targets of the one-time `aws secretsmanager put-secret-value`, by role (apply, plan)."
+  value       = { for role, secret in aws_secretsmanager_secret.github_app_private_key : role => secret.arn }
 }
 
 output "platform_secrets_kms_key_arn" {

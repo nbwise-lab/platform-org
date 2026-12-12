@@ -15,5 +15,9 @@ locals {
   # Globally unique, predictable, and tells you where it lives.
   state_bucket_name = "${local.name_prefix}-tfstate-${local.account_id}-${local.region}"
 
-  github_app_slug = "nbwise-terraform"
+  # Write App for applies, read-only App for plans: a plan runs code from the PR.
+  github_app_slugs = {
+    apply = "nbwise-terraform"
+    plan  = "nbwise-terraform-plan"
+  }
 }
