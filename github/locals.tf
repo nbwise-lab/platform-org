@@ -5,10 +5,18 @@ locals {
   github_org            = "nbwise-lab"
   github_org_id         = "360472983" # numeric org ID; import ID for organization settings
 
+  # Read-only App for plans (a plan runs code from the PR), write App for applies only.
   github_app = {
-    app_id                 = "5896772"
-    installation_id        = "185208394"
-    private_key_secret_arn = "arn:aws:secretsmanager:us-east-1:897993777202:secret:nbwise/platform/github-app/nbwise-terraform/private-key-xvtcZs"
+    plan = { # nbwise-terraform-plan
+      app_id                 = "6186816"
+      installation_id        = "192173449"
+      private_key_secret_arn = "arn:aws:secretsmanager:us-east-1:897993777202:secret:nbwise/platform/github-app/nbwise-terraform-plan/private-key-OCC0un"
+    }
+    apply = { # nbwise-terraform
+      app_id                 = "5896772"
+      installation_id        = "185208394"
+      private_key_secret_arn = "arn:aws:secretsmanager:us-east-1:897993777202:secret:nbwise/platform/github-app/nbwise-terraform/private-key-xvtcZs"
+    }
   }
 
   # Solo-maintainer review policy; target values in the comments.
