@@ -35,14 +35,14 @@ resource "github_actions_organization_oidc_subject_claim_customization_template"
   include_claim_keys = ["repo", "context", "job_workflow_ref", "repository_owner_id", "repository_id"]
 }
 
-# The org template only reaches repos that opt in. include_claim_keys is left out so the org list applies.
+# The org template only reaches repos that opt in. GitHub reports the org list on each repo,
+# so it is referenced here: leaving it out shows a change on every plan.
 resource "github_actions_repository_oidc_subject_claim_customization_template" "platform" {
   for_each = github_repository.platform
 
-  repository  = each.value.name
-  use_default = false
-
-  depends_on = [github_actions_organization_oidc_subject_claim_customization_template.this]
+  repository         = each.value.name
+  use_default        = false
+  include_claim_keys = github_actions_organization_oidc_subject_claim_customization_template.this.include_claim_keys
 }
 
 # Fork PR workflow approval is set by hand: the provider has no resource for it yet.
