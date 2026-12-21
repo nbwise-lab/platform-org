@@ -16,3 +16,8 @@ output "github_app_private_key_secret_arns" {
 output "platform_secrets_kms_key_arn" {
   value = aws_kms_key.platform_secrets.arn
 }
+
+output "github_actions_role_arns" {
+  description = "Roles platform-ci assumes through OIDC, by purpose (plan, apply)."
+  value       = { for purpose, role in aws_iam_role.github : purpose => role.arn }
+}
