@@ -53,7 +53,7 @@ resource "github_repository_ruleset" "release_tags_immutable" {
 
   conditions {
     ref_name {
-      include = ["refs/tags/v*"]
+      include = ["~ALL"] # not "refs/tags/v*": "*" stops at "/", so v1.0/x would be unprotected
       exclude = []
     }
   }
@@ -76,7 +76,7 @@ resource "github_repository_ruleset" "release_tags_creation" {
 
   conditions {
     ref_name {
-      include = ["refs/tags/v*"]
+      include = ["~ALL"] # not "refs/tags/v*": "*" stops at "/", so v1.0/x would be unprotected
       exclude = []
     }
   }
