@@ -15,6 +15,9 @@ locals {
   # Globally unique, predictable, and tells you where it lives.
   state_bucket_name = "${local.name_prefix}-tfstate-${local.account_id}-${local.region}"
 
+  # Owner's SSO admin role; the suffix changes if Identity Center recreates it.
+  sso_admin_role_arn = "arn:${local.partition}:iam::${local.account_id}:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AdministratorAccess_*"
+
   # Write App for applies, read-only App for plans: a plan runs code from the PR.
   github_app_slugs = {
     apply = "nbwise-terraform"

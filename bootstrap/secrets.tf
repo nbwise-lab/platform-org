@@ -13,6 +13,36 @@ data "aws_iam_policy_document" "secrets_key" {
       identifiers = ["arn:${local.partition}:iam::${local.account_id}:root"]
     }
   }
+
+  # Second lock: even without the secret policies, each key decrypts only for its own role.
+  dynamic "statement" {
+    for_each = local.github_app_slugs
+
+    content {
+      sid       = "DenyDecryptExceptOwnRole${title(statement.key)}"
+      effect    = "Deny"
+      actions   = ["kms:Decrypt"]
+      resources = ["*"]
+
+      principals {
+        type        = "AWS"
+        identifiers = ["*"]
+      }
+
+      # A name pattern, not the secret's ARN: the secret already refers to this key (cycle).
+      condition {
+        test     = "StringLike"
+        variable = "kms:EncryptionContext:SecretARN"
+        values   = ["arn:${local.partition}:secretsmanager:${local.region}:${local.account_id}:secret:${local.name_prefix}/platform/github-app/${statement.value}/private-key-*"]
+      }
+
+      condition {
+        test     = "ArnNotLike"
+        variable = "aws:PrincipalArn"
+        values   = [aws_iam_role.github[statement.key].arn, local.sso_admin_role_arn]
+      }
+    }
+  }
 }
 
 resource "aws_kms_key" "platform_secrets" {
@@ -49,4 +79,39 @@ resource "aws_secretsmanager_secret" "github_app_private_key" {
 moved {
   from = aws_secretsmanager_secret.github_app_private_key
   to   = aws_secretsmanager_secret.github_app_private_key["apply"]
+}
+
+# Each App key is readable only by its own pipeline role. The SSO admin role is a
+# temporary exception: the github root still runs locally.
+data "aws_iam_policy_document" "github_app_private_key" {
+  for_each = local.github_app_slugs
+
+  statement {
+    sid       = "DenyReadExceptOwnRole"
+    effect    = "Deny"
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = ["*"] # in a secret policy: this secret only
+
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+
+    condition {
+      test     = "ArnNotLike"
+      variable = "aws:PrincipalArn"
+      values = [
+        aws_iam_role.github[each.key].arn,
+        local.sso_admin_role_arn,
+      ]
+    }
+  }
+}
+
+resource "aws_secretsmanager_secret_policy" "github_app_private_key" {
+  for_each = local.github_app_slugs
+
+  secret_arn          = aws_secretsmanager_secret.github_app_private_key[each.key].arn
+  policy              = data.aws_iam_policy_document.github_app_private_key[each.key].json
+  block_public_policy = true
 }
