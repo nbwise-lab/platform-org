@@ -185,7 +185,25 @@ data "aws_iam_policy_document" "state_bucket" {
     }
   }
 
-  # "Deny all except the pipeline roles" comes once those roles exist.
+  # Only the pipeline roles and the owner's SSO admin role (break-glass) can use this bucket.
+  statement {
+    sid     = "DenyAllExceptPipelineAndOwner"
+    effect  = "Deny"
+    actions = ["s3:*"]
+    resources = [
+      aws_s3_bucket.state.arn,
+      "${aws_s3_bucket.state.arn}/*",
+    ]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "ArnNotLike"
+      variable = "aws:PrincipalArn"
+      values   = concat([for role in aws_iam_role.github : role.arn], [local.sso_admin_role_arn])
+    }
+  }
 }
 
 resource "aws_s3_bucket_policy" "state" {
