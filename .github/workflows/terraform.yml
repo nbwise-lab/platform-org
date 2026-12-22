@@ -14,7 +14,7 @@ permissions: {}
 
 jobs:
   plan-bootstrap:
-    uses: nbwise-lab/platform-ci/.github/workflows/terraform-plan.yml@v1.0.0
+    uses: nbwise-lab/platform-ci/.github/workflows/terraform-plan.yml@v1.0.1
     permissions:
       contents: read
       id-token: write
@@ -30,7 +30,7 @@ jobs:
   apply-bootstrap:
     needs: plan-bootstrap
     if: github.event_name == 'push' && needs.plan-bootstrap.outputs.has-changes == 'true'
-    uses: nbwise-lab/platform-ci/.github/workflows/terraform-apply.yml@v1.0.0
+    uses: nbwise-lab/platform-ci/.github/workflows/terraform-apply.yml@v1.0.1
     permissions:
       contents: read
       id-token: write
@@ -45,7 +45,7 @@ jobs:
   # Plans use the read-only App without refresh: GitHub hides some settings from it.
   # The apply uses the write App and checks for manual changes first.
   plan-github:
-    uses: nbwise-lab/platform-ci/.github/workflows/terraform-plan.yml@v1.0.0
+    uses: nbwise-lab/platform-ci/.github/workflows/terraform-plan.yml@v1.0.1
     permissions:
       contents: read
       id-token: write
@@ -63,7 +63,7 @@ jobs:
   apply-github:
     needs: plan-github
     if: github.event_name == 'push' && needs.plan-github.outputs.has-changes == 'true'
-    uses: nbwise-lab/platform-ci/.github/workflows/terraform-apply.yml@v1.0.0
+    uses: nbwise-lab/platform-ci/.github/workflows/terraform-apply.yml@v1.0.1
     permissions:
       contents: read
       id-token: write
