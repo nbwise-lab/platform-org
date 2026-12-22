@@ -1,0 +1,77 @@
+name: Terraform
+
+# Pull request: plan every root. Merge to main: plan again, save it, and apply it after
+# approval in the management environment. The workflows live in platform-ci and are
+# called by release tag: AWS trusts them only at a v1.* tag (a SHA here would be refused).
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  plan-bootstrap:
+    uses: nbwise-lab/platform-ci/.github/workflows/terraform-plan.yml@v1.0.0
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      working-directory: bootstrap
+      aws-role-arn: arn:aws:iam::897993777202:role/gha-tf-plan
+      environment: ${{ github.event_name == 'push' && 'management-plan' || '' }}
+      save-plan: ${{ github.event_name == 'push' }}
+    secrets:
+      TF_VARS: alert_email=${{ secrets.ALERT_EMAIL }}
+      PLAN_PASSPHRASE: ${{ secrets.PLAN_PASSPHRASE }}
+
+  apply-bootstrap:
+    needs: plan-bootstrap
+    if: github.event_name == 'push' && needs.plan-bootstrap.outputs.has-changes == 'true'
+    uses: nbwise-lab/platform-ci/.github/workflows/terraform-apply.yml@v1.0.0
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      working-directory: bootstrap
+      aws-role-arn: arn:aws:iam::897993777202:role/gha-tf-apply
+      environment: management
+    secrets:
+      TF_VARS: alert_email=${{ secrets.ALERT_EMAIL }}
+      PLAN_PASSPHRASE: ${{ secrets.PLAN_PASSPHRASE }}
+
+  # Plans use the read-only App without refresh: GitHub hides some settings from it.
+  # The apply uses the write App and checks for manual changes first.
+  plan-github:
+    uses: nbwise-lab/platform-ci/.github/workflows/terraform-plan.yml@v1.0.0
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      working-directory: github
+      aws-role-arn: arn:aws:iam::897993777202:role/gha-tf-plan
+      environment: ${{ github.event_name == 'push' && 'management-plan' || '' }}
+      save-plan: ${{ github.event_name == 'push' }}
+      refresh: false
+      tf-vars: github_app_role=plan
+    secrets:
+      TF_VARS: billing_email=${{ secrets.BILLING_EMAIL }}
+      PLAN_PASSPHRASE: ${{ secrets.PLAN_PASSPHRASE }}
+
+  apply-github:
+    needs: plan-github
+    if: github.event_name == 'push' && needs.plan-github.outputs.has-changes == 'true'
+    uses: nbwise-lab/platform-ci/.github/workflows/terraform-apply.yml@v1.0.0
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      working-directory: github
+      aws-role-arn: arn:aws:iam::897993777202:role/gha-tf-apply
+      environment: management
+      tf-vars: github_app_role=apply
+    secrets:
+      TF_VARS: billing_email=${{ secrets.BILLING_EMAIL }}
+      PLAN_PASSPHRASE: ${{ secrets.PLAN_PASSPHRASE }}
