@@ -85,7 +85,7 @@ data "aws_iam_policy_document" "plan" {
     sid       = "StateLockFiles"
     effect    = "Allow"
     actions   = ["s3:PutObject", "s3:DeleteObject"]
-    resources = ["${aws_s3_bucket.state.arn}/*.tflock"]
+    resources = ["${local.state_bucket_arn}/*.tflock"]
   }
 
   statement {
@@ -140,7 +140,7 @@ data "aws_iam_policy_document" "apply_guardrails" {
       "s3:PutBucketObjectLockConfiguration",
       "s3:DeleteBucket",
     ]
-    resources = [aws_s3_bucket.state.arn, "${aws_s3_bucket.state.arn}/*"]
+    resources = [local.state_bucket_arn, "${local.state_bucket_arn}/*"]
   }
 
   # Terraform overwrites state but never deletes it; only the .tflock files are deleted.
@@ -148,7 +148,7 @@ data "aws_iam_policy_document" "apply_guardrails" {
     sid       = "ProtectStateObjects"
     effect    = "Deny"
     actions   = ["s3:DeleteObject", "s3:DeleteObjectVersion"]
-    resources = ["${aws_s3_bucket.state.arn}/*.tfstate"]
+    resources = ["${local.state_bucket_arn}/*.tfstate"]
   }
 
   statement {
