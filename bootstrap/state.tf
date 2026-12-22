@@ -37,6 +37,10 @@ resource "aws_s3_bucket" "state" {
   object_lock_enabled = true # can only be turned on at creation time
   force_destroy       = false
 
+  tags = {
+    Purpose = "terraform-state"
+  }
+
   lifecycle {
     prevent_destroy = true
   }
