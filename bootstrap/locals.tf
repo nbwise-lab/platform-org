@@ -15,6 +15,10 @@ locals {
   # Globally unique, predictable, and tells you where it lives.
   state_bucket_name = "${local.name_prefix}-tfstate-${local.account_id}-${local.region}"
 
+  # Built from the name, not read from the bucket: policies that use it stay readable in
+  # the plan even when the bucket itself has a pending change (a tag, for example).
+  state_bucket_arn = "arn:${local.partition}:s3:::${local.state_bucket_name}"
+
   # Owner's SSO admin role; the suffix changes if Identity Center recreates it.
   sso_admin_role_arn = "arn:${local.partition}:iam::${local.account_id}:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AdministratorAccess_*"
 
