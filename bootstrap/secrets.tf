@@ -39,7 +39,7 @@ data "aws_iam_policy_document" "secrets_key" {
       condition {
         test     = "ArnNotLike"
         variable = "aws:PrincipalArn"
-        values   = [aws_iam_role.github[statement.key].arn, local.sso_admin_role_arn]
+        values   = [aws_iam_role.github[statement.key].arn]
       }
     }
   }
@@ -81,8 +81,8 @@ moved {
   to   = aws_secretsmanager_secret.github_app_private_key["apply"]
 }
 
-# Each App key is readable only by its own pipeline role. The SSO admin role is a
-# temporary exception: the github root still runs locally.
+# Each App key is readable only by its own pipeline role, not even by the owner's SSO admin
+# role: the github root runs only in the pipeline.
 data "aws_iam_policy_document" "github_app_private_key" {
   for_each = local.github_app_slugs
 
@@ -100,10 +100,7 @@ data "aws_iam_policy_document" "github_app_private_key" {
     condition {
       test     = "ArnNotLike"
       variable = "aws:PrincipalArn"
-      values = [
-        aws_iam_role.github[each.key].arn,
-        local.sso_admin_role_arn,
-      ]
+      values   = [aws_iam_role.github[each.key].arn]
     }
   }
 }
