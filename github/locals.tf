@@ -94,3 +94,7 @@ locals {
 
   release_tag_repositories = { for repo, cfg in local.platform_repositories : repo => cfg if cfg.release_tags }
 }
+
+locals {
+    fmt_test   = true
+}
