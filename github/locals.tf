@@ -58,6 +58,8 @@ locals {
         "management-plan" = { reviewer_teams = [] }
         "management"      = { reviewer_teams = ["platform-team"] }
       }
+      # Job names from terraform.yml: renaming a job there blocks every PR until this matches.
+      required_checks = ["plan-bootstrap / plan bootstrap", "plan-github / plan github"]
     }
     "platform-ci" = {
       description  = "Reusable Terraform workflows and policy gates, consumed by tag."
@@ -65,6 +67,8 @@ locals {
       release_tags = true                                                  # callers pin @vX.Y.Z -> tags must be immutable
       team_access  = { "platform-team" = "maintain", "security" = "push" } # code owners need write
       environments = {}
+
+      required_checks = []
     }
     "live-platform" = {
       description  = "Live Terraform roots for platform accounts (shared-services, network, Audit/Logs stacks)."
@@ -72,6 +76,8 @@ locals {
       release_tags = false
       team_access  = { "platform-team" = "maintain" }
       environments = {} # added per account later
+
+      required_checks = []
     }
   }
 

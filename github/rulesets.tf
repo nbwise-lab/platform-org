@@ -36,7 +36,21 @@ resource "github_repository_ruleset" "default_branch" {
       allowed_merge_methods             = ["squash"]
     }
 
-    # required_status_checks come with the CI workflows: a check that never runs blocks every PR.
+    # Only where the checks exist: a check that never runs blocks every PR.
+    dynamic "required_status_checks" {
+      for_each = length(local.platform_repositories[each.key].required_checks) > 0 ? [1] : []
+      content {
+        strict_required_status_checks_policy = true # branch must be up to date with main
+
+        dynamic "required_check" {
+          for_each = local.platform_repositories[each.key].required_checks
+          content {
+            context        = required_check.value
+            integration_id = 15368 # GitHub Actions: no other app can report these checks
+          }
+        }
+      }
+    }
   }
 }
 
