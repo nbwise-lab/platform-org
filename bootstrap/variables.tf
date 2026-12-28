@@ -1,5 +1,5 @@
 variable "alert_email" {
-  description = "Recipient of budget and cost-anomaly alerts. Set TF_VAR_alert_email locally; a GitHub environment secret in CI."
+  description = "Recipient of budget and cost-anomaly alerts. Set TF_VAR_alert_email locally; a GitHub repository secret in CI."
   type        = string
   sensitive   = true # masked in plan/apply output, which is public in Actions logs
 

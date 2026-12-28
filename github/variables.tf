@@ -1,4 +1,4 @@
-# Kept out of the repo: TF_VAR_billing_email locally, a GitHub environment secret in CI.
+# Kept out of the repo: TF_VAR_billing_email locally, a GitHub repository secret in CI.
 
 variable "billing_email" {
   description = "Billing email of the GitHub organization (required by github_organization_settings)."
