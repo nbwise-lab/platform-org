@@ -1,0 +1,45 @@
+name: Negative tests (temporary, never merge)
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  apply-without-approval:
+    uses: nbwise-lab/platform-ci/.github/workflows/terraform-apply.yml@v1.0.1
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      working-directory: bootstrap
+      aws-role-arn: arn:aws:iam::897993777202:role/gha-tf-apply
+      environment: ""
+    secrets:
+      PLAN_PASSPHRASE: ${{ secrets.PLAN_PASSPHRASE }}
+
+  login-outside-platform-ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::897993777202:role/gha-tf-plan
+          aws-region: us-east-1
+
+  plan-with-apply-app-key:
+    uses: nbwise-lab/platform-ci/.github/workflows/terraform-plan.yml@v1.0.1
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      working-directory: github
+      aws-role-arn: arn:aws:iam::897993777202:role/gha-tf-plan
+      refresh: false
+      tf-vars: github_app_role=apply
+    secrets:
+      TF_VARS: billing_email=${{ secrets.BILLING_EMAIL }}
