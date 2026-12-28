@@ -12,13 +12,13 @@ variable "alert_email" {
 variable "monthly_budget_usd" {
   description = "Monthly cost reference in USD; informational only."
   type        = number
-  default     = 1
+  default     = 50
 }
 
 variable "daily_budget_usd" {
   description = "Daily cost reference in USD; catches a forgotten stack within a day."
   type        = number
-  default     = 0.01
+  default     = 5
 }
 
 variable "anomaly_threshold_usd" {
